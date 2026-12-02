@@ -1,0 +1,64 @@
+==================================================
+SLIP 18 - BIG DATA
+==================================================
+
+1. Write Hadoop shell commands to do the following:
+a. Create a new directory called "data" in HDFS.
+hdfs dfs -mkdir /data
+
+b. Upload a file called "sample.txt" from the local file system to the "data" directory.
+hdfs dfs -put sample.txt /data
+
+c. List the files in the "data" directory.
+hdfs dfs -ls /data
+
+d. Copy the "sample.txt" file to a new file called "sample_copy.txt" in the same directory.
+hdfs dfs -cp /data/sample.txt /data/sample_copy.txt
+
+
+2. Consider the Temperature data set. Write a Map Reduce program to find the minimum temperature at each weather station.
+from mrjob.job import MRJob
+
+class MinTemp(MRJob):
+    def mapper(self, _, line):
+        data = line.split(',')
+        station = data[0]
+        entry = data[2]
+        temp = float(data[3])
+        if entry == "TMIN":
+            yield station, temp
+
+    def reducer(self, station, temp):
+        yield station, min(temp)
+
+if __name__ == '__main__':
+    MinTemp.run()
+
+
+3. Solve the following using Pig:
+Write PIG script for the following:
+Consider the Movie.csv file in the format (Movie_id, M_title, Release_year, Votes, score).
+
+a. Load the file "Movie.csv".
+movie = LOAD 'Movie.csv' USING PigStorage(',')
+AS (Movie_id:int, M_title:chararray, Release_year:int, Votes:int, score:float);
+DUMP movie;
+
+b. Dump the titles of movies that have more than 100 votes.
+high_votes = FILTER movie BY Votes > 100;
+result = FOREACH high_votes GENERATE M_title;
+DUMP result;
+
+c. Dump the title and votes of movies made in year 2020.
+movies_2020 = FILTER movie BY Release_year == 2020;
+result = FOREACH movies_2020 GENERATE M_title, Votes;
+DUMP result;
+
+d. Dump the votes and score of the movie "Bhoot".
+bhoot = FILTER movie BY M_title == 'Bhoot';
+result = FOREACH bhoot GENERATE Votes, score;
+DUMP result;
+
+e. Group Movie relation by votes.
+grouped = GROUP movie BY Votes;
+DUMP grouped;
